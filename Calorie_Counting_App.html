@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calorie Counting App</title>
+    <style>
+        /* ==========================================================================
+           CSS Custom Properties (Light & Dark Themes)
+           ========================================================================== */
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --bg-input: #f8fafc;
+            --bg-hover: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --border-subtle: #f1f5f9;
+
+            --accent-indigo: #4f46e5;
+            --accent-indigo-hover: #4338ca;
+            --accent-indigo-soft: #eef2ff;
+            --accent-indigo-text: #4338ca;
+
+            --accent-emerald: #059669;
+            --accent-emerald-hover: #047857;
+            --accent-emerald-soft: #ecfdf5;
+            --accent-emerald-text: #047857;
+
+            --accent-amber: #d97706;
+            --accent-amber-soft: #fffbeb;
+            --accent-amber-text: #b45309;
+
+            --accent-rose: #e11d48;
+            --accent-rose-soft: #fff1f2;
+            --accent-rose-text: #be123c;
+
+            --accent-sky: #0284c7;
+            --accent-sky-soft: #f0f9ff;
+
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+            --shadow-btn: 0 4px 10px rgba(5, 150, 105, 0.22);
+            --shadow-indigo: 0 2px 6px rgba(79, 70, 229, 0.25);
+
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-full: 9999px;
+            --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html.dark {
+            --bg-body: #090d16;
+            --bg-card: #111827;
+            --bg-subtle: #1e293b;
+            --bg-input: #0f172a;
+            --bg-hover: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: #1f2937;
+            --border-subtle: #1e293b;
+
+            --accent-indigo: #6366f1;
+            --accent-indigo-hover: #818cf8;
+            --accent-indigo-soft: rgba(99, 102, 241, 0.16);
+            --accent-indigo-text: #a5b4fc;
+
+            --accent-emerald: #10b981;
+            --accent-emerald-hover: #34d399;
+            --accent-emerald-soft: rgba(16, 185, 129, 0.15);
+            --accent-emerald-text: #6ee7b7;
+
+            --accent-amber: #f59e0b;
+            --accent-amber-soft: rgba(245, 158, 11, 0.15);
+            --accent-amber-text: #fcd34d;
+
+            --accent-rose: #f43f5e;
+            --accent-rose-soft: rgba(244, 63, 94, 0.15);
+            --accent-rose-text: #fda4af;
+
+            --accent-sky: #38bdf8;
+            --accent-sky-soft: rgba(56, 189, 248, 0.15);
+
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+            --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.4);
+            --shadow-btn: 0 4px 12px rgba(16, 185, 129, 0.25);
+            --shadow-indigo: 0 2px 8px rgba(99, 102, 241, 0.35);
+        }
+
+        /* ==========================================================================
+           Base Reset & Typography
+           ========================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        button, input, select {
+            font-family: inherit;
+            font-size: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: transparent;
+        }
+
+        h1, h2, h3, p, ul {
+            margin: 0;
+            padding: 0;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==========================================================================
+           Layout Container
+           ========================================================================== */
+        .app-shell {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 16px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        @media (min-width: 640px) {
+            .app-shell {
+                padding: 24px 28px 40px;
+                gap: 22px;
+            }
+        }
+
+        /* ==========================================================================
+           Header
+           ========================================================================== */
+        .app-header {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 14px 18px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-btn);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .brand-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .date-nav {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 3px;
+        }
+
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: background-color var(--transition), color var(--transition);
+        }
+
+        .icon-btn:hover {
+            background-color: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .date-input {
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 4px 6px;
+            border-radius: 8px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color var(--transition), color var(--transition), transform 0.1s ease;
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.95);
+        }
+
+        html.dark .icon-moon { display: none; }
+        html.dark .icon-sun { display: block; }
+        html:not(.dark) .icon-moon { display: block; }
+        html:not(.dark) .icon-sun { display: none; }
+
+        /* ==========================================================================
+           Summary Cards Row (Daily Goal + Macro Strip)
+           ========================================================================== */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 820px) {
+            .summary-grid {
+                grid-template-columns: 1.4fr 1fr;
+                gap: 20px;
+            }
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .card-title {
+            font-size: 0.98rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+        }
+
+        .badge-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .badge-indigo {
+            background-color: var(--accent-indigo-soft);
+            color: var(--accent-indigo-text);
+        }
+
+        .badge-emerald {
+            background-color: var(--accent-emerald-soft);
+            color: var(--accent-emerald-text);
+        }
+
+        .goal-edit-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .goal-input {
+            width: 82px;
+            padding: 5px 8px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-input);
+            text-align: right;
+            font-weight: 700;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color var(--transition), box-shadow var(--transition);
+        }
+
+        .goal-input:focus {
+            border-color: var(--accent-indigo);
+            box-shadow: 0 0 0 3px var(--accent-indigo-soft);
+        }
+
+        .calorie-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .stat-box {
+            background-color: var(--bg-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px 10px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            line-height: 1.15;
+        }
+
+        .stat-value.is-over {
+            color: var(--accent-rose);
+        }
+
+        .stat-value.is-good {
+            color: var(--accent-emerald);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            background-color: var(--bg-subtle);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: var(--radius-full);
+            background: linear-gradient(90deg, #10b981, #059669);
+            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+        }
+
+        .progress-fill.is-over {
+            background: linear-gradient(90deg, #f43f5e, #e11d48);
+        }
+
+        .progress-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .progress-pct {
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        /* Macro Summary Strip */
+        .macro-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .macro-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .macro-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+
+        .macro-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: var(--radius-full);
+        }
+
+        .dot-protein { background-color: #3b82f6; }
+        .dot-carbs { background-color: #f59e0b; }
+        .dot-fat { background-color: #ec4899; }
+
+        .macro-grams {
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .macro-track {
+            width: 100%;
+            height: 8px;
+            background-color: var(--bg-subtle);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .macro-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: var(--radius-full);
+            transition: width 0.35s ease;
+        }
+
+        .fill-protein { background-color: #3b82f6; }
+        .fill-carbs { background-color: #f59e0b; }
+        .fill-fat { background-color: #ec4899; }
+
+        /* ==========================================================================
+           Main Workspace Grid (Left: Lookup + Form | Right: Food Log)
+           ========================================================================== */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (min-width: 960px) {
+            .workspace-grid {
+                grid-template-columns: 360px 1fr;
+            }
+        }
+
+        .sidebar-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        @media (min-width: 960px) {
+            .sidebar-stack {
+                position: sticky;
+                top: 20px;
+            }
+        }
+
+        /* ==========================================================================
+           Food Lookup Card
+           ========================================================================== */
+        .search-wrap {
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .text-input, .select-input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 0.88rem;
+            outline: none;
+            transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
+        }
+
+        .text-input:focus, .select-input:focus {
+            border-color: var(--accent-indigo);
+            box-shadow: 0 0 0 3px var(--accent-indigo-soft);
+        }
+
+        .search-input {
+            padding-left: 36px;
+            padding-right: 32px;
+        }
+
+        .clear-search-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+        }
+
+        .clear-search-btn:hover {
+            color: var(--text-primary);
+            background-color: var(--bg-hover);
+        }
+
+        .serving-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 12px;
+            gap: 8px;
+        }
+
+        .serving-label {
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .mult-group {
+            display: flex;
+            gap: 5px;
+        }
+
+        .mult-btn {
+            padding: 4px 9px;
+            border-radius: 8px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-subtle);
+            color: var(--text-secondary);
+            transition: all var(--transition);
+        }
+
+        .mult-btn:hover {
+            background-color: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .mult-btn.active {
+            background-color: var(--accent-indigo);
+            border-color: var(--accent-indigo);
+            color: #ffffff;
+            box-shadow: var(--shadow-indigo);
+        }
+
+        .lookup-results {
+            margin-top: 12px;
+            max-height: 224px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background-color: var(--bg-input);
+        }
+
+        .lookup-results li + li {
+            border-top: 1px solid var(--border-color);
+        }
+
+        .lookup-result-btn {
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            transition: background-color var(--transition);
+        }
+
+        .lookup-result-btn:hover {
+            background-color: var(--accent-indigo-soft);
+        }
+
+        .result-name {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .result-meta {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .result-cals {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--accent-indigo-text);
+            flex-shrink: 0;
+        }
+
+        .lookup-empty {
+            padding: 14px 12px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .ai-btn {
+            width: 100%;
+            margin-top: 12px;
+            padding: 9px 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background-color: var(--accent-indigo-soft);
+            color: var(--accent-indigo-text);
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all var(--transition);
+        }
+
+        .ai-btn:hover:not(:disabled) {
+            filter: brightness(0.96);
+        }
+
+        .ai-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .status-msg {
+            margin-top: 10px;
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 0.76rem;
+            font-weight: 500;
+        }
+
+        .status-info {
+            background-color: var(--accent-indigo-soft);
+            color: var(--accent-indigo-text);
+        }
+
+        .status-success {
+            background-color: var(--accent-emerald-soft);
+            color: var(--accent-emerald-text);
+        }
+
+        .status-error {
+            background-color: var(--accent-rose-soft);
+            color: var(--accent-rose-text);
+        }
+
+        .count-pill {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background-color: var(--bg-subtle);
+            padding: 2px 8px;
+            border-radius: var(--radius-full);
+        }
+
+        /* ==========================================================================
+           Add Food Form
+           ========================================================================== */
+        .form-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .field label {
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 4px;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            background-color: var(--accent-emerald);
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 700;
+            box-shadow: var(--shadow-btn);
+            transition: background-color var(--transition), transform 0.1s ease;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--accent-emerald-hover);
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* ==========================================================================
+           Categorized Food Log
+           ========================================================================== */
+        .log-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .meal-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .meal-header {
+            padding: 14px 18px;
+            background-color: var(--bg-subtle);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .meal-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+        }
+
+        .meal-subtotal {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-secondary);
+        }
+
+        .meal-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .meal-item {
+            padding: 13px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: background-color var(--transition);
+        }
+
+        .meal-item + .meal-item {
+            border-top: 1px solid var(--border-color);
+        }
+
+        .meal-item:hover {
+            background-color: var(--bg-subtle);
+        }
+
+        .item-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .item-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        .macro-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .macro-tag {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+        }
+
+        .tag-p { background-color: var(--accent-sky-soft); color: #0284c7; }
+        .tag-c { background-color: var(--accent-amber-soft); color: var(--accent-amber-text); }
+        .tag-f { background-color: var(--accent-rose-soft); color: var(--accent-rose-text); }
+
+        html.dark .tag-p { color: #7dd3fc; }
+
+        .item-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .item-cals {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .delete-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: background-color var(--transition), color var(--transition);
+        }
+
+        .delete-btn:hover {
+            background-color: var(--accent-rose-soft);
+            color: var(--accent-rose);
+        }
+
+        .meal-empty {
+            padding: 18px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .clear-day-wrap {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 4px;
+        }
+
+        .clear-day-btn {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--accent-rose-text);
+            background-color: var(--accent-rose-soft);
+            padding: 7px 14px;
+            border-radius: var(--radius-md);
+            transition: opacity var(--transition);
+        }
+
+        .clear-day-btn:hover {
+            opacity: 0.85;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20V10"></path>
+                        <path d="M18 20V4"></path>
+                        <path d="M6 20v-4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">Calorie Counter</h1>
+                    <p class="brand-subtitle">Daily nutrition &amp; macro tracker</p>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <div class="date-nav">
+                    <button id="prevDayBtn" class="icon-btn" type="button" title="Previous Day" aria-label="Previous Day">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                    </button>
+                    <input type="date" id="datePicker" class="date-input" aria-label="Select Date">
+                    <button id="nextDayBtn" class="icon-btn" type="button" title="Next Day" aria-label="Next Day">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
+                </div>
+
+                <button id="themeToggle" class="theme-toggle" type="button" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+                    <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Summary Row: Daily Calorie Goal + Macro Strip -->
+        <section class="summary-grid">
+            <!-- Daily Calorie Goal Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="badge-icon badge-emerald">🔥</span>
+                        Daily Calorie Goal
+                    </h2>
+                    <div class="goal-edit-wrap">
+                        <label for="goalInput">Goal:</label>
+                        <input type="number" id="goalInput" class="goal-input tabular-nums" min="100" step="50" value="2000">
+                        <span>kcal</span>
+                    </div>
+                </div>
+
+                <div class="calorie-stats">
+                    <div class="stat-box">
+                        <div class="stat-label">Consumed</div>
+                        <div id="consumedDisplay" class="stat-value tabular-nums">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Goal</div>
+                        <div id="goalDisplay" class="stat-value tabular-nums">2,000</div>
+                    </div>
+                    <div class="stat-box">
+                        <div id="remainingLabel" class="stat-label">Remaining</div>
+                        <div id="remainingDisplay" class="stat-value is-good tabular-nums">2,000</div>
+                    </div>
+                </div>
+
+                <div class="progress-track">
+                    <div id="calorieProgressBar" class="progress-fill"></div>
+                </div>
+                <div class="progress-meta">
+                    <span id="calorieStatusText">0% of daily goal</span>
+                    <span id="caloriePercentText" class="progress-pct tabular-nums">0%</span>
+                </div>
+            </div>
+
+            <!-- Macro Summary Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="badge-icon badge-indigo">🥗</span>
+                        Macro Summary
+                    </h2>
+                    <span class="count-pill">Total grams</span>
+                </div>
+
+                <div class="macro-grid">
+                    <div class="macro-item">
+                        <div class="macro-row">
+                            <span class="macro-label"><span class="dot dot-protein"></span> Protein</span>
+                            <span class="macro-grams tabular-nums"><span id="proteinTotal">0</span>g</span>
+                        </div>
+                        <div class="macro-track">
+                            <div id="proteinBar" class="macro-fill fill-protein"></div>
+                        </div>
+                    </div>
+                    <div class="macro-item">
+                        <div class="macro-row">
+                            <span class="macro-label"><span class="dot dot-carbs"></span> Carbs</span>
+                            <span class="macro-grams tabular-nums"><span id="carbsTotal">0</span>g</span>
+                        </div>
+                        <div class="macro-track">
+                            <div id="carbsBar" class="macro-fill fill-carbs"></div>
+                        </div>
+                    </div>
+                    <div class="macro-item">
+                        <div class="macro-row">
+                            <span class="macro-label"><span class="dot dot-fat"></span> Fat</span>
+                            <span class="macro-grams tabular-nums"><span id="fatTotal">0</span>g</span>
+                        </div>
+                        <div class="macro-track">
+                            <div id="fatBar" class="macro-fill fill-fat"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Workspace -->
+        <main class="workspace-grid">
+            <!-- Left Sidebar: Food Lookup + Add Food Form -->
+            <aside class="sidebar-stack">
+                <!-- Look Up Food Card -->
+                <section class="card">
+                    <div class="card-header" style="margin-bottom: 12px;">
+                        <h2 class="card-title">
+                            <span class="badge-icon badge-indigo">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                            </span>
+                            Look Up Food
+                        </h2>
+                        <span class="count-pill">85+ foods</span>
+                    </div>
+
+                    <div class="search-wrap">
+                        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="foodSearchInput" class="text-input search-input" placeholder="Search food or describe meal...">
+                        <button id="clearSearchBtn" class="clear-search-btn hidden" type="button" title="Clear search" aria-label="Clear search">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="serving-row">
+                        <span class="serving-label">Serving:</span>
+                        <div class="mult-group">
+                            <button type="button" data-mult="0.5" class="mult-btn">0.5x</button>
+                            <button type="button" data-mult="1" class="mult-btn active">1x</button>
+                            <button type="button" data-mult="1.5" class="mult-btn">1.5x</button>
+                            <button type="button" data-mult="2" class="mult-btn">2x</button>
+                        </div>
+                    </div>
+
+                    <ul id="lookupResults" class="lookup-results hidden"></ul>
+
+                    <button id="aiEstimateBtn" class="ai-btn" type="button">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"></path>
+                        </svg>
+                        <span id="aiBtnText">Estimate with AI</span>
+                    </button>
+
+                    <p id="lookupStatusMsg" class="status-msg status-info hidden"></p>
+                </section>
+
+                <!-- Add Food Form Card -->
+                <section class="card">
+                    <div class="card-header" style="margin-bottom: 14px;">
+                        <h2 class="card-title">
+                            <span class="badge-icon badge-emerald">+</span>
+                            Add Food Entry
+                        </h2>
+                    </div>
+
+                    <form id="foodForm" class="form-stack">
+                        <div class="field">
+                            <label for="foodNameInput">Food Name</label>
+                            <input type="text" id="foodNameInput" class="text-input" placeholder="e.g., Chicken Breast" required>
+                        </div>
+
+                        <div class="form-row-2">
+                            <div class="field">
+                                <label for="foodCaloriesInput">Calories (kcal)</label>
+                                <input type="number" id="foodCaloriesInput" class="text-input tabular-nums" min="0" step="1" placeholder="250" required>
+                            </div>
+                            <div class="field">
+                                <label for="mealCategorySelect">Meal Category</label>
+                                <select id="mealCategorySelect" class="select-input">
+                                    <option value="Breakfast">Breakfast</option>
+                                    <option value="Lunch">Lunch</option>
+                                    <option value="Dinner">Dinner</option>
+                                    <option value="Snack">Snack</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row-3">
+                            <div class="field">
+                                <label for="foodProteinInput">Protein (g)</label>
+                                <input type="number" id="foodProteinInput" class="text-input tabular-nums" min="0" step="0.1" placeholder="0">
+                            </div>
+                            <div class="field">
+                                <label for="foodCarbsInput">Carbs (g)</label>
+                                <input type="number" id="foodCarbsInput" class="text-input tabular-nums" min="0" step="0.1" placeholder="0">
+                            </div>
+                            <div class="field">
+                                <label for="foodFatInput">Fat (g)</label>
+                                <input type="number" id="foodFatInput" class="text-input tabular-nums" min="0" step="0.1" placeholder="0">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="submit-btn">Add Food Entry</button>
+                    </form>
+                </section>
+            </aside>
+
+            <!-- Right Column: Categorized Food Log -->
+            <section class="log-stack">
+                <div id="mealLogContainer" class="log-stack"></div>
+                <div class="clear-day-wrap">
+                    <button id="clearDayBtn" class="clear-day-btn hidden" type="button">Clear Today's Log</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        (function () {
+            const STORAGE_KEY = 'calorie_counter_app_v2';
+            const MEAL_CATEGORIES = [
+                { key: 'Breakfast', icon: '🍳' },
+                { key: 'Lunch', icon: '🥪' },
+                { key: 'Dinner', icon: '🍽️' },
+                { key: 'Snack', icon: '🍎' }
+            ];
+
+            /**
+             * Built-in database of 85+ common foods with realistic serving sizes & macros
+             */
+            const FOOD_DATABASE = [
+                // Fruits
+                { name: 'Apple', serving: '1 medium (182g)', calories: 95, protein: 0.5, carbs: 25, fat: 0.3, category: 'Fruit' },
+                { name: 'Banana', serving: '1 medium (118g)', calories: 105, protein: 1.3, carbs: 27, fat: 0.4, category: 'Fruit' },
+                { name: 'Blueberries', serving: '1 cup (148g)', calories: 84, protein: 1.1, carbs: 21, fat: 0.5, category: 'Fruit' },
+                { name: 'Strawberries', serving: '1 cup halved (152g)', calories: 49, protein: 1, carbs: 12, fat: 0.5, category: 'Fruit' },
+                { name: 'Orange', serving: '1 medium (131g)', calories: 62, protein: 1.2, carbs: 15, fat: 0.2, category: 'Fruit' },
+                { name: 'Avocado', serving: '1/2 medium (75g)', calories: 120, protein: 1.5, carbs: 6, fat: 11, category: 'Fruit' },
+                { name: 'Grapes', serving: '1 cup (151g)', calories: 104, protein: 1.1, carbs: 27, fat: 0.2, category: 'Fruit' },
+                { name: 'Mango', serving: '1 cup sliced (165g)', calories: 99, protein: 1.4, carbs: 25, fat: 0.6, category: 'Fruit' },
+                { name: 'Watermelon', serving: '1 cup diced (152g)', calories: 46, protein: 0.9, carbs: 12, fat: 0.2, category: 'Fruit' },
+                { name: 'Pineapple', serving: '1 cup chunks (165g)', calories: 82, protein: 0.9, carbs: 22, fat: 0.2, category: 'Fruit' },
+                { name: 'Peach', serving: '1 medium (150g)', calories: 59, protein: 1.4, carbs: 14, fat: 0.4, category: 'Fruit' },
+                { name: 'Kiwi', serving: '1 medium (69g)', calories: 42, protein: 0.8, carbs: 10, fat: 0.4, category: 'Fruit' },
+                // Vegetables
+                { name: 'Broccoli (steamed)', serving: '1 cup (156g)', calories: 55, protein: 3.7, carbs: 11, fat: 0.6, category: 'Vegetable' },
+                { name: 'Spinach (raw)', serving: '2 cups (60g)', calories: 14, protein: 1.7, carbs: 2.2, fat: 0.2, category: 'Vegetable' },
+                { name: 'Carrots (raw)', serving: '1 cup chopped (128g)', calories: 52, protein: 1.2, carbs: 12, fat: 0.3, category: 'Vegetable' },
+                { name: 'Sweet Potato (baked)', serving: '1 medium (114g)', calories: 103, protein: 2.3, carbs: 24, fat: 0.2, category: 'Vegetable' },
+                { name: 'Potato (baked)', serving: '1 medium (173g)', calories: 161, protein: 4.3, carbs: 37, fat: 0.2, category: 'Vegetable' },
+                { name: 'Tomato', serving: '1 medium (123g)', calories: 22, protein: 1.1, carbs: 4.8, fat: 0.2, category: 'Vegetable' },
+                { name: 'Cucumber', serving: '1 cup sliced (104g)', calories: 16, protein: 0.7, carbs: 3.8, fat: 0.1, category: 'Vegetable' },
+                { name: 'Bell Pepper', serving: '1 medium (119g)', calories: 37, protein: 1.2, carbs: 7.2, fat: 0.4, category: 'Vegetable' },
+                { name: 'Green Beans', serving: '1 cup cooked (125g)', calories: 44, protein: 2.4, carbs: 10, fat: 0.3, category: 'Vegetable' },
+                { name: 'Corn (boiled)', serving: '1 cup (164g)', calories: 143, protein: 5.4, carbs: 31, fat: 2.2, category: 'Vegetable' },
+                { name: 'Mushrooms (sauteed)', serving: '1 cup (156g)', calories: 44, protein: 3.4, carbs: 8, fat: 0.7, category: 'Vegetable' },
+                { name: 'Mixed Green Salad', serving: '2 cups (85g)', calories: 20, protein: 1.5, carbs: 3.5, fat: 0.2, category: 'Vegetable' },
+                // Proteins
+                { name: 'Chicken Breast (grilled)', serving: '100g cooked', calories: 165, protein: 31, carbs: 0, fat: 3.6, category: 'Protein' },
+                { name: 'Salmon (baked)', serving: '100g cooked', calories: 208, protein: 20, carbs: 0, fat: 13, category: 'Protein' },
+                { name: 'Tuna (canned in water)', serving: '1 can drained (142g)', calories: 165, protein: 36, carbs: 0, fat: 1.2, category: 'Protein' },
+                { name: 'Egg (large, boiled)', serving: '1 egg (50g)', calories: 78, protein: 6.3, carbs: 0.6, fat: 5.3, category: 'Protein' },
+                { name: 'Eggs (scrambled)', serving: '2 large eggs', calories: 182, protein: 12.2, carbs: 2, fat: 13.4, category: 'Protein' },
+                { name: 'Beef Steak (lean sirloin)', serving: '100g cooked', calories: 206, protein: 29, carbs: 0, fat: 9.5, category: 'Protein' },
+                { name: 'Ground Beef (90/10)', serving: '100g cooked', calories: 217, protein: 26, carbs: 0, fat: 12, category: 'Protein' },
+                { name: 'Turkey Breast (roasted)', serving: '100g cooked', calories: 135, protein: 30, carbs: 0, fat: 1, category: 'Protein' },
+                { name: 'Shrimp (cooked)', serving: '100g', calories: 99, protein: 24, carbs: 0.2, fat: 0.3, category: 'Protein' },
+                { name: 'Tofu (firm)', serving: '100g', calories: 144, protein: 15.8, carbs: 3.9, fat: 8.7, category: 'Protein' },
+                { name: 'Black Beans (cooked)', serving: '1 cup (172g)', calories: 227, protein: 15, carbs: 41, fat: 0.9, category: 'Protein' },
+                { name: 'Chickpeas (cooked)', serving: '1 cup (164g)', calories: 269, protein: 14.5, carbs: 45, fat: 4.2, category: 'Protein' },
+                { name: 'Lentils (cooked)', serving: '1 cup (198g)', calories: 230, protein: 18, carbs: 40, fat: 0.8, category: 'Protein' },
+                { name: 'Bacon (cooked)', serving: '2 slices (16g)', calories: 86, protein: 6, carbs: 0.2, fat: 6.7, category: 'Protein' },
+                { name: 'Whey Protein Shake', serving: '1 scoop (30g)', calories: 120, protein: 24, carbs: 3, fat: 1.5, category: 'Protein' },
+                // Dairy
+                { name: 'Greek Yogurt (plain, nonfat)', serving: '1 cup (170g)', calories: 100, protein: 17, carbs: 6, fat: 0.7, category: 'Dairy' },
+                { name: 'Cottage Cheese (low-fat)', serving: '1 cup (226g)', calories: 163, protein: 28, carbs: 6, fat: 2.3, category: 'Dairy' },
+                { name: 'Whole Milk', serving: '1 cup (244ml)', calories: 149, protein: 8, carbs: 12, fat: 8, category: 'Dairy' },
+                { name: 'Skim Milk', serving: '1 cup (245ml)', calories: 83, protein: 8.3, carbs: 12, fat: 0.2, category: 'Dairy' },
+                { name: 'Almond Milk (unsweetened)', serving: '1 cup (240ml)', calories: 30, protein: 1, carbs: 1, fat: 2.5, category: 'Dairy' },
+                { name: 'Cheddar Cheese', serving: '1 slice (28g)', calories: 115, protein: 7, carbs: 0.4, fat: 9.4, category: 'Dairy' },
+                { name: 'Mozzarella Cheese', serving: '1 oz (28g)', calories: 85, protein: 6.3, carbs: 0.6, fat: 6.3, category: 'Dairy' },
+                { name: 'Butter', serving: '1 tbsp (14g)', calories: 102, protein: 0.1, carbs: 0, fat: 11.5, category: 'Dairy' },
+                { name: 'Cream Cheese', serving: '2 tbsp (29g)', calories: 99, protein: 1.7, carbs: 1.2, fat: 9.9, category: 'Dairy' },
+                // Grains & Carbs
+                { name: 'White Rice (cooked)', serving: '1 cup (158g)', calories: 205, protein: 4.3, carbs: 45, fat: 0.4, category: 'Grain' },
+                { name: 'Brown Rice (cooked)', serving: '1 cup (195g)', calories: 216, protein: 5, carbs: 45, fat: 1.8, category: 'Grain' },
+                { name: 'Oatmeal (cooked)', serving: '1 cup (234g)', calories: 158, protein: 6, carbs: 27, fat: 3.2, category: 'Grain' },
+                { name: 'Sourdough Bread', serving: '1 slice (50g)', calories: 130, protein: 5, carbs: 25, fat: 0.8, category: 'Grain' },
+                { name: 'Whole Wheat Bread', serving: '1 slice (28g)', calories: 69, protein: 3.6, carbs: 12, fat: 1, category: 'Grain' },
+                { name: 'Bagel (plain)', serving: '1 medium (105g)', calories: 277, protein: 11, carbs: 55, fat: 1.4, category: 'Grain' },
+                { name: 'Pasta (cooked)', serving: '1 cup (140g)', calories: 221, protein: 8.1, carbs: 43, fat: 1.3, category: 'Grain' },
+                { name: 'Quinoa (cooked)', serving: '1 cup (185g)', calories: 222, protein: 8.1, carbs: 39, fat: 3.6, category: 'Grain' },
+                { name: 'Flour Tortilla', serving: '1 medium (45g)', calories: 140, protein: 4, carbs: 24, fat: 3.5, category: 'Grain' },
+                { name: 'Pancakes (plain)', serving: '2 medium (150g)', calories: 340, protein: 9.6, carbs: 42, fat: 15, category: 'Grain' },
+                { name: 'Granola', serving: '1/2 cup (61g)', calories: 280, protein: 6, carbs: 38, fat: 12, category: 'Grain' },
+                { name: 'Olive Oil', serving: '1 tbsp (14g)', calories: 119, protein: 0, carbs: 0, fat: 13.5, category: 'Fat' },
+                // Nuts & Snacks
+                { name: 'Almonds', serving: '1 oz / 23 nuts (28g)', calories: 164, protein: 6, carbs: 6, fat: 14, category: 'Snack' },
+                { name: 'Peanut Butter', serving: '2 tbsp (32g)', calories: 188, protein: 8, carbs: 6, fat: 16, category: 'Snack' },
+                { name: 'Walnuts', serving: '1 oz (28g)', calories: 185, protein: 4.3, carbs: 3.9, fat: 18.5, category: 'Snack' },
+                { name: 'Hummus', serving: '2 tbsp (30g)', calories: 50, protein: 2.4, carbs: 4.3, fat: 2.9, category: 'Snack' },
+                { name: 'Dark Chocolate (70%)', serving: '1 oz (28g)', calories: 170, protein: 2.2, carbs: 13, fat: 12, category: 'Snack' },
+                { name: 'Potato Chips', serving: '1 oz (28g)', calories: 152, protein: 2, carbs: 15, fat: 10, category: 'Snack' },
+                { name: 'Popcorn (air-popped)', serving: '3 cups (24g)', calories: 93, protein: 3.1, carbs: 19, fat: 1.1, category: 'Snack' },
+                { name: 'Trail Mix', serving: '1/4 cup (38g)', calories: 175, protein: 5, carbs: 17, fat: 11, category: 'Snack' },
+                { name: 'Protein Bar', serving: '1 bar (60g)', calories: 210, protein: 20, carbs: 22, fat: 7, category: 'Snack' },
+                { name: 'Rice Cake (plain)', serving: '1 cake (9g)', calories: 35, protein: 0.7, carbs: 7.3, fat: 0.3, category: 'Snack' },
+                { name: 'Ice Cream (vanilla)', serving: '1/2 cup (66g)', calories: 137, protein: 2.3, carbs: 16, fat: 7.3, category: 'Snack' },
+                // Fast Food & Meals
+                { name: 'Pepperoni Pizza', serving: '1 large slice (107g)', calories: 298, protein: 13, carbs: 34, fat: 12, category: 'Fast Food' },
+                { name: 'Cheeseburger', serving: '1 standard (120g)', calories: 303, protein: 15, carbs: 30, fat: 14, category: 'Fast Food' },
+                { name: 'French Fries', serving: '1 medium (117g)', calories: 365, protein: 4, carbs: 48, fat: 17, category: 'Fast Food' },
+                { name: 'Chicken Burrito', serving: '1 burrito (300g)', calories: 510, protein: 30, carbs: 58, fat: 16, category: 'Fast Food' },
+                { name: 'Caesar Salad with Chicken', serving: '1 bowl (300g)', calories: 390, protein: 32, carbs: 14, fat: 23, category: 'Meal' },
+                { name: 'Sushi Roll (California)', serving: '6 pieces', calories: 255, protein: 9, carbs: 38, fat: 7, category: 'Meal' },
+                { name: 'Avocado Toast', serving: '1 slice sourdough', calories: 250, protein: 6.5, carbs: 31, fat: 12, category: 'Meal' },
+                { name: 'BLT Sandwich', serving: '1 sandwich', calories: 340, protein: 13, carbs: 32, fat: 18, category: 'Meal' },
+                // Drinks
+                { name: 'Black Coffee', serving: '1 cup (240ml)', calories: 2, protein: 0.3, carbs: 0, fat: 0, category: 'Drink' },
+                { name: 'Flat White / Latte', serving: '1 medium (240ml)', calories: 120, protein: 6.5, carbs: 9.5, fat: 6.2, category: 'Drink' },
+                { name: 'Orange Juice', serving: '1 cup (248ml)', calories: 112, protein: 1.7, carbs: 26, fat: 0.5, category: 'Drink' },
+                { name: 'Coca-Cola', serving: '1 can (355ml)', calories: 140, protein: 0, carbs: 39, fat: 0, category: 'Drink' },
+                { name: 'Green Tea (unsweetened)', serving: '1 cup (240ml)', calories: 0, protein: 0, carbs: 0, fat: 0, category: 'Drink' },
+                { name: 'Beer (lager)', serving: '1 bottle (355ml)', calories: 153, protein: 1.6, carbs: 13, fat: 0, category: 'Drink' },
+                { name: 'Red Wine', serving: '1 glass (150ml)', calories: 125, protein: 0.1, carbs: 3.8, fat: 0, category: 'Drink' }
+            ];
+
+            function getTodayISO() {
+                const now = new Date();
+                const offset = now.getTimezoneOffset() * 60000;
+                return new Date(now.getTime() - offset).toISOString().split('T')[0];
+            }
+
+            let state = {
+                goal: 2000,
+                theme: window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+                currentDate: getTodayISO(),
+                logs: {} // { 'YYYY-MM-DD': [ { id, name, calories, protein, carbs, fat, meal } ] }
+            };
+
+            let selectedMultiplier = 1;
+            let lastSelectedFood = null;
+
+            // DOM Elements
+            const htmlEl = document.documentElement;
+            const datePicker = document.getElementById('datePicker');
+            const prevDayBtn = document.getElementById('prevDayBtn');
+            const nextDayBtn = document.getElementById('nextDayBtn');
+            const themeToggle = document.getElementById('themeToggle');
+            const goalInput = document.getElementById('goalInput');
+            const consumedDisplay = document.getElementById('consumedDisplay');
+            const goalDisplay = document.getElementById('goalDisplay');
+            const remainingLabel = document.getElementById('remainingLabel');
+            const remainingDisplay = document.getElementById('remainingDisplay');
+            const calorieProgressBar = document.getElementById('calorieProgressBar');
+            const calorieStatusText = document.getElementById('calorieStatusText');
+            const caloriePercentText = document.getElementById('caloriePercentText');
+
+            const proteinTotalEl = document.getElementById('proteinTotal');
+            const carbsTotalEl = document.getElementById('carbsTotal');
+            const fatTotalEl = document.getElementById('fatTotal');
+            const proteinBar = document.getElementById('proteinBar');
+            const carbsBar = document.getElementById('carbsBar');
+            const fatBar = document.getElementById('fatBar');
+
+            const foodSearchInput = document.getElementById('foodSearchInput');
+            const clearSearchBtn = document.getElementById('clearSearchBtn');
+            const lookupResults = document.getElementById('lookupResults');
+            const aiEstimateBtn = document.getElementById('aiEstimateBtn');
+            const aiBtnText = document.getElementById('aiBtnText');
+            const lookupStatusMsg = document.getElementById('lookupStatusMsg');
+            const multButtons = document.querySelectorAll('.mult-btn');
+
+            const foodForm = document.getElementById('foodForm');
+            const foodNameInput = document.getElementById('foodNameInput');
+            const foodCaloriesInput = document.getElementById('foodCaloriesInput');
+            const mealCategorySelect = document.getElementById('mealCategorySelect');
+            const foodProteinInput = document.getElementById('foodProteinInput');
+            const foodCarbsInput = document.getElementById('foodCarbsInput');
+            const foodFatInput = document.getElementById('foodFatInput');
+
+            const mealLogContainer = document.getElementById('mealLogContainer');
+            const clearDayBtn = document.getElementById('clearDayBtn');
+
+            function escapeHTML(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (typeof parsed.goal === 'number' && parsed.goal > 0) state.goal = parsed.goal;
+                        if (parsed.theme === 'dark' || parsed.theme === 'light') state.theme = parsed.theme;
+                        if (parsed.logs && typeof parsed.logs === 'object') state.logs = parsed.logs;
+                    }
+                } catch (e) {
+                    console.warn('Failed to load state:', e);
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        goal: state.goal,
+                        theme: state.theme,
+                        logs: state.logs
+                    }));
+                } catch (e) {
+                    console.warn('Failed to save state:', e);
+                }
+            }
+
+            function applyTheme() {
+                htmlEl.classList.toggle('dark', state.theme === 'dark');
+            }
+
+            function getEntriesForCurrentDate() {
+                return Array.isArray(state.logs[state.currentDate]) ? state.logs[state.currentDate] : [];
+            }
+
+            function shiftDate(days) {
+                const [y, m, d] = state.currentDate.split('-').map(Number);
+                const dt = new Date(y, m - 1, d);
+                dt.setDate(dt.getDate() + days);
+                const offset = dt.getTimezoneOffset() * 60000;
+                state.currentDate = new Date(dt.getTime() - offset).toISOString().split('T')[0];
+                datePicker.value = state.currentDate;
+                render();
+            }
+
+            function showLookupStatus(text, type = 'info') {
+                lookupStatusMsg.textContent = text;
+                lookupStatusMsg.className = `status-msg status-${type}`;
+            }
+
+            function fillFoodForm(item, mult = selectedMultiplier) {
+                lastSelectedFood = item;
+                const servingSuffix = mult !== 1 ? ` (${mult}x ${item.serving})` : ` (${item.serving})`;
+                foodNameInput.value = `${item.name}${servingSuffix}`;
+                foodCaloriesInput.value = Math.round(item.calories * mult);
+                foodProteinInput.value = +(item.protein * mult).toFixed(1);
+                foodCarbsInput.value = +(item.carbs * mult).toFixed(1);
+                foodFatInput.value = +(item.fat * mult).toFixed(1);
+                showLookupStatus(`Loaded "${item.name}" (${mult}x) into the form below.`, 'success');
+            }
+
+            function renderLookupResults(query) {
+                const q = query.trim().toLowerCase();
+                if (!q) {
+                    lookupResults.classList.add('hidden');
+                    lookupResults.innerHTML = '';
+                    clearSearchBtn.classList.add('hidden');
+                    return;
+                }
+
+                clearSearchBtn.classList.remove('hidden');
+                const matches = FOOD_DATABASE.filter(food =>
+                    food.name.toLowerCase().includes(q) ||
+                    food.category.toLowerCase().includes(q)
+                ).slice(0, 12);
+
+                lookupResults.classList.remove('hidden');
+
+                if (matches.length === 0) {
+                    lookupResults.innerHTML = `<li class="lookup-empty">No exact match found. Try <strong>Estimate with AI</strong> below!</li>`;
+                    return;
+                }
+
+                lookupResults.innerHTML = matches.map(item => {
+                    const idx = FOOD_DATABASE.indexOf(item);
+                    const cals = Math.round(item.calories * selectedMultiplier);
+                    const p = +(item.protein * selectedMultiplier).toFixed(1);
+                    const c = +(item.carbs * selectedMultiplier).toFixed(1);
+                    const f = +(item.fat * selectedMultiplier).toFixed(1);
+                    return `
+                        <li>
+                            <button type="button" class="lookup-result-btn" data-food-idx="${idx}">
+                                <div style="min-width: 0;">
+                                    <p class="result-name">${escapeHTML(item.name)}</p>
+                                    <p class="result-meta">${selectedMultiplier !== 1 ? `${selectedMultiplier}x ` : ''}${escapeHTML(item.serving)} · P ${p}g · C ${c}g · F ${f}g</p>
+                                </div>
+                                <span class="result-cals tabular-nums">${cals} kcal</span>
+                            </button>
+                        </li>
+                    `;
+                }).join('');
+            }
+
+            async function estimateWithAI() {
+                const query = foodSearchInput.value.trim();
+                if (!query) {
+                    showLookupStatus('Please enter a food or meal description first (e.g., "2 eggs on toast").', 'info');
+                    foodSearchInput.focus();
+                    return;
+                }
+
+                aiEstimateBtn.disabled = true;
+                aiBtnText.textContent = 'Estimating...';
+                showLookupStatus(`Estimating nutrition for "${query}"...`, 'info');
+
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{
+                        parts: [{
+                            text: `Estimate the nutrition facts for this food or meal: "${query}". Provide realistic values for a standard serving if no quantity is specified.`
+                        }]
+                    }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                name: { type: "STRING" },
+                                serving: { type: "STRING" },
+                                calories: { type: "NUMBER" },
+                                protein: { type: "NUMBER" },
+                                carbs: { type: "NUMBER" },
+                                fat: { type: "NUMBER" }
+                            },
+                            required: ["name", "serving", "calories", "protein", "carbs", "fat"]
+                        }
+                    }
+                };
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error('Empty response');
+                    const parsed = JSON.parse(text);
+                    fillFoodForm({
+                        name: parsed.name || query,
+                        serving: parsed.serving || '1 serving',
+                        calories: Math.max(0, Number(parsed.calories) || 0),
+                        protein: Math.max(0, Number(parsed.protein) || 0),
+                        carbs: Math.max(0, Number(parsed.carbs) || 0),
+                        fat: Math.max(0, Number(parsed.fat) || 0)
+                    }, selectedMultiplier);
+                    lookupResults.classList.add('hidden');
+                    showLookupStatus(`AI estimate loaded for "${parsed.name || query}". Adjust if needed.`, 'success');
+                } catch (err) {
+                    console.warn('AI estimation unavailable:', err);
+                    showLookupStatus('AI estimate is currently unavailable. Please pick from the food list or enter values manually.', 'error');
+                } finally {
+                    aiEstimateBtn.disabled = false;
+                    aiBtnText.textContent = 'Estimate with AI';
+                }
+            }
+
+            function render() {
+                applyTheme();
+                datePicker.value = state.currentDate;
+                goalInput.value = state.goal;
+
+                const entries = getEntriesForCurrentDate();
+                const totals = entries.reduce((acc, item) => {
+                    acc.calories += Number(item.calories) || 0;
+                    acc.protein += Number(item.protein) || 0;
+                    acc.carbs += Number(item.carbs) || 0;
+                    acc.fat += Number(item.fat) || 0;
+                    return acc;
+                }, { calories: 0, protein: 0, carbs: 0, fat: 0 });
+
+                // Update Calorie Goal card
+                const consumed = Math.round(totals.calories);
+                const remaining = state.goal - consumed;
+                const pct = state.goal > 0 ? Math.round((consumed / state.goal) * 100) : 0;
+                const isOver = remaining < 0;
+
+                consumedDisplay.textContent = consumed.toLocaleString();
+                goalDisplay.textContent = state.goal.toLocaleString();
+                remainingLabel.textContent = isOver ? 'Over Goal' : 'Remaining';
+                remainingDisplay.textContent = Math.abs(remaining).toLocaleString();
+                remainingDisplay.className = `stat-value tabular-nums ${isOver ? 'is-over' : 'is-good'}`;
+
+                calorieProgressBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+                calorieProgressBar.classList.toggle('is-over', isOver);
+                caloriePercentText.textContent = `${pct}%`;
+                calorieStatusText.textContent = isOver
+                    ? `${Math.abs(remaining).toLocaleString()} kcal over your daily goal`
+                    : `${remaining.toLocaleString()} kcal left today`;
+
+                // Update Macro Summary
+                const pGrams = +totals.protein.toFixed(1);
+                const cGrams = +totals.carbs.toFixed(1);
+                const fGrams = +totals.fat.toFixed(1);
+                const totalMacroCals = Math.max(1, pGrams * 4 + cGrams * 4 + fGrams * 9);
+
+                proteinTotalEl.textContent = pGrams;
+                carbsTotalEl.textContent = cGrams;
+                fatTotalEl.textContent = fGrams;
+
+                proteinBar.style.width = `${Math.min(100, (pGrams * 4 / totalMacroCals) * 100)}%`;
+                carbsBar.style.width = `${Math.min(100, (cGrams * 4 / totalMacroCals) * 100)}%`;
+                fatBar.style.width = `${Math.min(100, (fGrams * 9 / totalMacroCals) * 100)}%`;
+
+                // Render Categorized Meal Log
+                mealLogContainer.innerHTML = MEAL_CATEGORIES.map(({ key, icon }) => {
+                    const items = entries.filter(item => item.meal === key);
+                    const subtotal = Math.round(items.reduce((sum, i) => sum + (Number(i.calories) || 0), 0));
+
+                    const bodyHTML = items.length === 0
+                        ? `<div class="meal-empty">No ${key.toLowerCase()} logged yet.</div>`
+                        : `<ul class="meal-list">${items.map(item => `
+                            <li class="meal-item">
+                                <div class="item-info">
+                                    <div class="item-name">${escapeHTML(item.name)}</div>
+                                    <div class="macro-tags">
+                                        <span class="macro-tag tag-p">P ${+Number(item.protein || 0).toFixed(1)}g</span>
+                                        <span class="macro-tag tag-c">C ${+Number(item.carbs || 0).toFixed(1)}g</span>
+                                        <span class="macro-tag tag-f">F ${+Number(item.fat || 0).toFixed(1)}g</span>
+                                    </div>
+                                </div>
+                                <div class="item-right">
+                                    <span class="item-cals tabular-nums">${Math.round(item.calories)} kcal</span>
+                                    <button type="button" class="delete-btn" data-delete-id="${escapeHTML(item.id)}" title="Delete entry" aria-label="Delete entry">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="3 6 5 6 21 6"></polyline>
+                                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                                            <path d="M10 11v6"></path>
+                                            <path d="M14 11v6"></path>
+                                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </li>
+                        `).join('')}</ul>`;
+
+                    return `
+                        <div class="meal-card">
+                            <div class="meal-header">
+                                <h3 class="meal-title"><span>${icon}</span> ${key}</h3>
+                                <span class="meal-subtotal tabular-nums">${subtotal} kcal</span>
+                            </div>
+                            ${bodyHTML}
+                        </div>
+                    `;
+                }).join('');
+
+                clearDayBtn.classList.toggle('hidden', entries.length === 0);
+            }
+
+            // Event Listeners
+            themeToggle.addEventListener('click', () => {
+                state.theme = state.theme === 'dark' ? 'light' : 'dark';
+                saveState();
+                applyTheme();
+            });
+
+            prevDayBtn.addEventListener('click', () => shiftDate(-1));
+            nextDayBtn.addEventListener('click', () => shiftDate(1));
+            datePicker.addEventListener('change', () => {
+                if (datePicker.value) {
+                    state.currentDate = datePicker.value;
+                    render();
+                }
+            });
+
+            goalInput.addEventListener('input', () => {
+                const val = parseInt(goalInput.value, 10);
+                if (!Number.isNaN(val) && val > 0) {
+                    state.goal = val;
+                    saveState();
+                    render();
+                }
+            });
+
+            foodSearchInput.addEventListener('input', () => {
+                renderLookupResults(foodSearchInput.value);
+            });
+
+            clearSearchBtn.addEventListener('click', () => {
+                foodSearchInput.value = '';
+                renderLookupResults('');
+                lookupStatusMsg.classList.add('hidden');
+                foodSearchInput.focus();
+            });
+
+            lookupResults.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-food-idx]');
+                if (!btn) return;
+                const item = FOOD_DATABASE[parseInt(btn.dataset.foodIdx, 10)];
+                if (item) {
+                    fillFoodForm(item, selectedMultiplier);
+                    lookupResults.classList.add('hidden');
+                }
+            });
+
+            multButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedMultiplier = parseFloat(btn.dataset.mult);
+                    multButtons.forEach(b => b.classList.toggle('active', b === btn));
+                    if (foodSearchInput.value.trim()) {
+                        renderLookupResults(foodSearchInput.value);
+                    }
+                    if (lastSelectedFood) {
+                        fillFoodForm(lastSelectedFood, selectedMultiplier);
+                    }
+                });
+            });
+
+            aiEstimateBtn.addEventListener('click', estimateWithAI);
+
+            foodForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = foodNameInput.value.trim();
+                const calories = parseFloat(foodCaloriesInput.value);
+                if (!name || Number.isNaN(calories) || calories < 0) return;
+
+                const entry = {
+                    id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                    name,
+                    calories,
+                    protein: Math.max(0, parseFloat(foodProteinInput.value) || 0),
+                    carbs: Math.max(0, parseFloat(foodCarbsInput.value) || 0),
+                    fat: Math.max(0, parseFloat(foodFatInput.value) || 0),
+                    meal: mealCategorySelect.value
+                };
+
+                if (!Array.isArray(state.logs[state.currentDate])) {
+                    state.logs[state.currentDate] = [];
+                }
+                state.logs[state.currentDate].push(entry);
+                saveState();
+
+                foodForm.reset();
+                lastSelectedFood = null;
+                lookupStatusMsg.classList.add('hidden');
+                render();
+            });
+
+            mealLogContainer.addEventListener('click', (e) => {
+                const delBtn = e.target.closest('[data-delete-id]');
+                if (!delBtn) return;
+                const id = delBtn.dataset.deleteId;
+                const list = state.logs[state.currentDate];
+                if (!Array.isArray(list)) return;
+                state.logs[state.currentDate] = list.filter(item => item.id !== id);
+                saveState();
+                render();
+            });
+
+            clearDayBtn.addEventListener('click', () => {
+                state.logs[state.currentDate] = [];
+                saveState();
+                render();
+            });
+
+            // Initialize
+            loadState();
+            render();
+        })();
+    </script>
+</body>
+</html>
